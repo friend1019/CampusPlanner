@@ -9,20 +9,17 @@ struct TimeSlotInput: Identifiable {
 }
 
 struct CourseFormView: View {
-
     @Environment(\.dismiss) private var dismiss
 
-    /// 이미 등록되어 있는 강의들 (겹침 체크용)
     let existingCourses: [Course]
-
-    /// 저장 시, 한 번에 여러 Course를 넘김
+    let selectedCourse: CourseMaster?        // 🔹 검색에서 고른 과목 정보
     let onSave: ([Course]) -> Void
 
-    // 과목 공통 정보
-    @State private var name: String = ""
-    @State private var professor: String = ""
+    // ⬇️ 이 세 줄은 “초기값 없이” 선언해두고, init에서 채울 거야
+    @State private var name: String
+    @State private var professor: String
+    @State private var category: CourseCategory
     @State private var room: String = ""
-    @State private var category: CourseCategory = .major
 
     // 시간 슬롯들 (최소 1개)
     @State private var slots: [TimeSlotInput] = [
@@ -43,6 +40,28 @@ struct CourseFormView: View {
 
     // 자주 쓰는 요일 배열
     private let weekdays: [DayOfWeek] = [.monday, .tuesday, .wednesday, .thursday, .friday]
+    
+    init(
+        existingCourses: [Course],
+        selectedCourse: CourseMaster? = nil,
+        onSave: @escaping ([Course]) -> Void
+    ) {
+        self.existingCourses = existingCourses
+        self.selectedCourse = selectedCourse
+        self.onSave = onSave
+
+        if let master = selectedCourse {
+            // 🔹 검색에서 과목을 골랐다면 → 그 정보로 미리 채워주기
+            _name = State(initialValue: master.name)
+            _professor = State(initialValue: master.professor)
+            _category = State(initialValue: master.category)
+        } else {
+            // 🔹 직접 입력해서 추가하는 경우(검색 없이) → 기본값
+            _name = State(initialValue: "")
+            _professor = State(initialValue: "")
+            _category = State(initialValue: .major)
+        }
+    }
 
     var body: some View {
         Form {

@@ -12,6 +12,11 @@ struct MainView: View {
                 .tabItem {
                     Label("D-Day", systemImage: "hourglass")
                 }
+
+            CourseSearchView()
+                .tabItem {
+                    Label("검색", systemImage: "magnifyingglass")
+                }
         }
     }
 }
