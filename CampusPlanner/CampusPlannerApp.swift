@@ -6,12 +6,16 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 @main
 struct CampusPlannerApp: App {
     var body: some Scene {
         WindowGroup {
             MainView()
+                .task {
+                    NotificationManager.shared.configure()
+                }
         }
     }
 }
